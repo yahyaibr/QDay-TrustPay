@@ -54,6 +54,8 @@ uvicorn app.main:app --host 127.0.0.1 --port 8001
 
 cd frontend
 npm ci
+npx next typegen
+npx tsc --noEmit
 cp .env.example .env.local
 npm run dev
 
