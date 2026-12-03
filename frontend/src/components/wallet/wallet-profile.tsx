@@ -4,17 +4,16 @@ import { useState } from "react";
 import {
   useConnection,
   useReadContract,
-  useWriteContract,
-  usePublicClient
 } from "wagmi";
 
 import {
-  formatUnits,
   keccak256,
   toHex,
   zeroAddress
 } from "viem";
 
+import { money } from "@/lib/commerce";
+import { useCommerceTransaction } from "@/lib/wallet-commerce";
 import { REGISTRY, TUSD8 } from "@/config/contracts";
 import { Wallet, ShieldCheck, UserPlus } from "lucide-react";
 
@@ -23,10 +22,8 @@ export default function WalletProfile() {
 
   const enabled = !!address && isConnected && chainId === 44005;
 
-  const publicClient = usePublicClient({ chainId: 44005 });
-  const write = useWriteContract();
-
-  const [busy, setBusy] = useState(false);
+  const transaction = useCommerceTransaction();
+  const busy = transaction.busy;
   const [message, setMessage] = useState("");
 
   const balance = useReadContract({
@@ -64,55 +61,14 @@ export default function WalletProfile() {
   const isSeller = seller.data === true;
 
   async function register(asSeller: boolean) {
-    if (!enabled || !address || !publicClient || busy) return;
-
-    setBusy(true);
+    if (!enabled || !address || busy) return;
     setMessage("");
-
-    try {
-      const metadataHash = keccak256(
-        toHex(`TrustPay:${address.toLowerCase()}`)
-      );
-
-      const hash = await write.mutateAsync({
-        ...REGISTRY,
-        functionName: registered ? "enableSeller" : "register",
-        args: registered ? [] : [metadataHash, asSeller],
-        account: address,
-        chainId: 44005
-      });
-
-      setMessage("Waiting for blockchain confirmation...");
-
-      const receipt = await publicClient.waitForTransactionReceipt({
-        hash
-      });
-
-      if (receipt.status !== "success") {
-        throw new Error("Transaction reverted");
-      }
-
-      await Promise.all([
-        profile.refetch(),
-        seller.refetch(),
-        balance.refetch()
-      ]);
-
+    await transaction.run(async ({ submit }) => {
+      const metadataHash = keccak256(toHex(`TrustPay:${address.toLowerCase()}`));
+      await submit(REGISTRY, registered ? "enableSeller" : "register", registered ? [] : [metadataHash, asSeller]);
+      await Promise.all([profile.refetch(), seller.refetch(), balance.refetch()]);
       setMessage("On-chain registration confirmed");
-
-    } catch (err) {
-      console.error("Identity transaction:", err);
-
-      await Promise.allSettled([
-        profile.refetch(),
-        seller.refetch(),
-        balance.refetch()
-      ]);
-
-      setMessage("Transaction failed. On-chain identity refreshed.");
-    } finally {
-      setBusy(false);
-    }
+    });
   }
 
   if (!enabled) return null;
@@ -125,8 +81,8 @@ export default function WalletProfile() {
 
         <p className="mt-2 text-3xl font-bold">
           {balance.data !== undefined
-            ? formatUnits(balance.data, 6)
-            : "Unavailable"} tUSD8
+            ? money(balance.data)
+            : "Balance unavailable"}
         </p>
 
         <button
@@ -173,7 +129,7 @@ export default function WalletProfile() {
             <button
               disabled={busy}
               onClick={() => register(true)}
-              className="rounded-xl bg-violet-600 px-4 py-3 font-semibold text-white disabled:opacity-50"
+              className="rounded-xl bg-cyan-500 px-4 py-3 font-semibold text-slate-950 disabled:opacity-50"
             >
               Register as Seller
             </button>

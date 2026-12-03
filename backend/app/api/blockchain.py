@@ -21,6 +21,8 @@ router = APIRouter(
 async def get_network():
     try:
         return await network_info()
+    except HTTPException:
+        raise
     except Exception:
         logger.exception("Network query failed")
         raise HTTPException(503, "Blockchain unavailable")
@@ -30,6 +32,8 @@ async def get_network():
 async def get_token():
     try:
         return await token_info()
+    except HTTPException:
+        raise
     except Exception:
         logger.exception("Token query failed")
         raise HTTPException(503, "Token service unavailable")
@@ -43,6 +47,8 @@ async def get_balance(wallet: str):
 
     try:
         return await wallet_balance(wallet)
+    except HTTPException:
+        raise
     except Exception:
         logger.exception("Balance query failed")
         raise HTTPException(503, "Balance service unavailable")

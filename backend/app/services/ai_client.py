@@ -11,8 +11,15 @@ AI_URL = os.getenv(
 ).rstrip("/")
 
 
+def service_headers():
+    token = os.getenv("TRUSTPAY_AI_SERVICE_TOKEN", "")
+    if len(token) < 32:
+        raise RuntimeError("AI service authentication is not configured")
+    return {"Authorization": f"Bearer {token}"}
+
+
 async def ai_health():
-    async with httpx.AsyncClient(timeout=10) as client:
+    async with httpx.AsyncClient(headers=service_headers(), follow_redirects=False, trust_env=False, timeout=10) as client:
         response = await client.get(
             f"{AI_URL}/health"
         )
@@ -21,7 +28,7 @@ async def ai_health():
 
 
 async def assess_transaction(features: dict):
-    async with httpx.AsyncClient(timeout=30) as client:
+    async with httpx.AsyncClient(headers=service_headers(), follow_redirects=False, trust_env=False, timeout=30) as client:
         response = await client.post(
             f"{AI_URL}/risk/assess",
             json=features
@@ -31,7 +38,7 @@ async def assess_transaction(features: dict):
 
 
 async def analyze_evidence(evidence: dict):
-    async with httpx.AsyncClient(timeout=120) as client:
+    async with httpx.AsyncClient(headers=service_headers(), follow_redirects=False, trust_env=False, timeout=120) as client:
         response = await client.post(
             f"{AI_URL}/disputes/analyze",
             json=evidence
@@ -44,7 +51,7 @@ async def compare_evidence_images(
     expected: bytes,
     received: bytes
 ):
-    async with httpx.AsyncClient(timeout=120) as client:
+    async with httpx.AsyncClient(headers=service_headers(), follow_redirects=False, trust_env=False, timeout=120) as client:
         response = await client.post(
             f"{AI_URL}/evidence/compare-images",
             files={

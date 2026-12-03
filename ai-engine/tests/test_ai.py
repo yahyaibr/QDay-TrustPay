@@ -4,7 +4,25 @@ from fastapi.testclient import TestClient
 from unittest.mock import Mock
 from app import main
 
-client = TestClient(main.app)
+TOKEN = "test-only-internal-secret-at-least-32-characters"
+client = TestClient(main.app, headers={"Authorization": f"Bearer {TOKEN}"})
+
+
+@pytest.fixture(autouse=True)
+def internal_credentials(monkeypatch):
+    monkeypatch.setenv("TRUSTPAY_AI_SERVICE_TOKEN", TOKEN)
+
+
+@pytest.mark.parametrize("authorization", [{}, {"Authorization": "Bearer wrong"}])
+def test_internal_auth_rejects_requests_without_valid_credentials(authorization):
+    with TestClient(main.app, headers=authorization) as outsider:
+        assert outsider.get("/health").status_code == 401
+        assert outsider.post("/risk/assess", json={}).status_code == 401
+
+
+def test_internal_auth_fails_closed_when_token_is_unconfigured(monkeypatch):
+    monkeypatch.delenv("TRUSTPAY_AI_SERVICE_TOKEN")
+    assert client.get("/health").status_code == 401
 
 FEATURES = {
     "amount": 0.5,

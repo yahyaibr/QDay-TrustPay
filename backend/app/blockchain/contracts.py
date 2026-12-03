@@ -1,8 +1,10 @@
+import asyncio
 import os
 import json
 from pathlib import Path
 from web3 import Web3
 from app.blockchain.client import w3, verify_network
+from app.core.numbers import uint_string
 
 ABI_DIR = Path(__file__).parent / "abis"
 
@@ -40,21 +42,21 @@ STATUSES = [
 ]
 
 
-async def get_order(order_id: int):
+async def get_order(order_id: int, block_identifier="latest"):
     await verify_network()
 
     order = await escrow.functions.getOrder(
         order_id
-    ).call()
+    ).call(block_identifier=block_identifier)
 
     return {
         "order_id": order_id,
         "buyer": order[0],
         "seller": order[1],
         "courier": order[2],
-        "price_raw": str(order[3]),
-        "seller_guarantee_raw": str(order[4]),
-        "locked_amount_raw": str(order[5]),
+        "price_raw": uint_string(order[3]),
+        "seller_guarantee_raw": uint_string(order[4]),
+        "locked_amount_raw": uint_string(order[5]),
         "deadline": order[6],
         "product_hash": Web3.to_hex(order[7]),
         "shipping_hash": Web3.to_hex(order[8]),
@@ -66,16 +68,21 @@ async def get_order(order_id: int):
 async def protocol_stats():
     await verify_network()
 
+    users, next_order, locked, solvent = await asyncio.gather(
+        registry.functions.totalUsers().call(),
+        escrow.functions.nextOrderId().call(),
+        escrow.functions.totalLocked().call(),
+        escrow.functions.isSolvent().call(),
+    )
     return {
         "registry": REGISTRY_ADDRESS,
         "escrow": ESCROW_ADDRESS,
-        "total_users": await registry.functions.totalUsers().call(),
-        "total_orders": await escrow.functions.nextOrderId().call() - 1,
-        "total_locked_raw": str(
-            await escrow.functions.totalLocked().call()
-        ),
-        "solvent": await escrow.functions.isSolvent().call()
+        "total_users": users,
+        "total_orders": next_order - 1,
+        "total_locked_raw": uint_string(locked),
+        "solvent": solvent,
     }
+
 
 
 async def get_creation_tx(order_id: int):

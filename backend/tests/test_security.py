@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 from app.api import ai
+from app.core.database import get_db
 
 BUYER = "0x" + "11" * 20
 SELLER = "0x" + "22" * 20
@@ -31,6 +32,8 @@ ORDER = {
 @pytest.fixture
 def client(monkeypatch):
     ai.requests.clear()
+    app.dependency_overrides[get_db] = lambda: None
+    monkeypatch.setattr(ai, "historical_features", AsyncMock(return_value=({}, {})))
 
     monkeypatch.setattr(
         ai, "get_order",
@@ -239,3 +242,20 @@ def test_empty_image(client):
     )
 
     assert response.status_code == 400
+
+
+
+def test_chain_and_index_history_overrides_caller_input(client):
+    authenticate(BUYER)
+    ai.historical_features.return_value = (
+        {"previous_orders": 7, "account_age_days": 400, "dispute_rate": 0.25},
+        {"previous_orders": "confirmed_order_index", "account_age_days": "identity_registry",
+         "dispute_rate": "confirmed_order_index"},
+    )
+    response = client.post("/ai/orders/1/risk", json=RISK)
+    assert response.status_code == 200
+    features = ai.assess_transaction.call_args.args[0]
+    assert features["previous_orders"] == 7
+    assert features["account_age_days"] == 400
+    assert features["orders_last_24h"] == RISK["orders_last_24h"]
+    assert response.json()["historical_feature_sources"]["orders_last_24h"] == "caller_supplied"
