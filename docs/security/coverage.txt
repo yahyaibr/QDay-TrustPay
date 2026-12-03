@@ -1,0 +1,72 @@
+Warning: optimizer settings and `viaIR` have been disabled for accurate coverage reports.
+If you encounter "stack too deep" errors, consider using `--ir-minimum` which enables `viaIR` with minimum optimization resolving most of the errors.
+See more: https://book.getfoundry.sh/guides/best-practices/stack-too-deep
+Compiling 40 files with Solc 0.8.24
+Solc 0.8.24 finished in 1.10s
+Compiler run successful!
+Analysing contracts...
+Running tests...
+
+Ran 14 tests for test/IdentityRegistry.t.sol:IdentityRegistryTest
+[PASS] test_AuthorizeCourier() (gas: 220890)
+[PASS] test_EnableSeller() (gas: 208087)
+[PASS] test_ReactivateUser() (gas: 243707)
+[PASS] test_RegisterBuyer() (gas: 183129)
+[PASS] test_RegisterSeller() (gas: 183311)
+[PASS] test_RevertDirectRoleGrant() (gas: 192281)
+[PASS] test_RevertDuplicateRegistration() (gas: 174848)
+[PASS] test_RevertEmptyMetadata() (gas: 33153)
+[PASS] test_RevertPrivilegeEscalation() (gas: 192514)
+[PASS] test_RevertSuspendedSeller() (gas: 206377)
+[PASS] test_RevertUnauthorizedSuspension() (gas: 177239)
+[PASS] test_RevertUnregisteredSeller() (gas: 34467)
+[PASS] test_SuspendUser() (gas: 188988)
+[PASS] test_UpdateMetadata() (gas: 189397)
+Suite result: ok. 14 passed; 0 failed; 0 skipped; finished in 5.48ms (15.06ms CPU time)
+
+Ran 30 tests for test/CommerceEscrow.t.sol:CommerceEscrowTest
+[PASS] testFuzz_DisputeFundConservation(uint256) (runs: 1000, μ: 728929, ~: 729953)
+[PASS] testFuzz_OrderAmounts(uint256,uint256) (runs: 1000, μ: 530806, ~: 530071)
+[PASS] test_AcceptanceTimeout() (gas: 465350)
+[PASS] test_CancelAfterAcceptance() (gas: 512934)
+[PASS] test_CancelBeforeAcceptance() (gas: 435676)
+[PASS] test_CompletePayment() (gas: 691118)
+[PASS] test_CreateOrder() (gas: 382115)
+[PASS] test_DeliveryTimeout() (gas: 607976)
+[PASS] test_DisputeBuyerWins() (gas: 730122)
+[PASS] test_DisputeLocksFunds() (gas: 642515)
+[PASS] test_DisputeSellerWins() (gas: 685524)
+[PASS] test_DualCollateral() (gas: 472273)
+[PASS] test_InspectionTimeout() (gas: 708386)
+[PASS] test_MultipleOrdersIsolation() (gas: 1068711)
+[PASS] test_RevertCancelAfterShipping() (gas: 530513)
+[PASS] test_RevertDeliveryBeforeShipping() (gas: 465242)
+[PASS] test_RevertDoubleAcceptance() (gas: 469721)
+[PASS] test_RevertDoublePayment() (gas: 655786)
+[PASS] test_RevertDoubleRefund() (gas: 421636)
+[PASS] test_RevertDoubleResolution() (gas: 727145)
+[PASS] test_RevertExcessiveResolution() (gas: 657841)
+[PASS] test_RevertFakeDelivery() (gas: 527564)
+[PASS] test_RevertPrematureTimeout() (gas: 353364)
+[PASS] test_RevertSellerConfirmingDelivery() (gas: 525542)
+[PASS] test_RevertSettlementDuringDispute() (gas: 638753)
+[PASS] test_RevertUnauthorizedAcceptance() (gas: 356157)
+[PASS] test_RevertUnauthorizedDisputeResolution() (gas: 648621)
+[PASS] test_RevertUnauthorizedSettlement() (gas: 602376)
+[PASS] test_RevertUnauthorizedShipping() (gas: 455275)
+[PASS] test_ShippingTimeout() (gas: 554830)
+Suite result: ok. 30 passed; 0 failed; 0 skipped; finished in 547.17ms (1.18s CPU time)
+
+Ran 2 test suites in 547.62ms (552.65ms CPU time): 44 tests passed, 0 failed, 0 skipped (44 total tests)
+
+╭--------------------------+------------------+------------------+----------------+-----------------╮
+| File                     | % Lines          | % Statements     | % Branches     | % Funcs         |
++===================================================================================================+
+| src/CommerceEscrow.sol   | 88.97% (129/145) | 87.93% (153/174) | 53.49% (23/43) | 100.00% (15/15) |
+|--------------------------+------------------+------------------+----------------+-----------------|
+| src/IdentityRegistry.sol | 85.00% (34/40)   | 81.08% (30/37)   | 36.36% (4/11)  | 100.00% (7/7)   |
+|--------------------------+------------------+------------------+----------------+-----------------|
+| test/mocks/MockTUSD8.sol | 60.00% (3/5)     | 50.00% (1/2)     | N/A (0/0)      | 66.67% (2/3)    |
+|--------------------------+------------------+------------------+----------------+-----------------|
+| Total                    | 87.37% (166/190) | 86.38% (184/213) | 50.00% (27/54) | 96.00% (24/25)  |
+╰--------------------------+------------------+------------------+----------------+-----------------╯

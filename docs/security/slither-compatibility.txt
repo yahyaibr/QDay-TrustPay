@@ -1,0 +1,60 @@
+'forge clean' running (wd: /home/yahyaibr/QDay-TrustPay/contracts)
+'forge config --json' running
+'forge build --build-info --deny never --skip ./test/** ./script/** --force' running (wd: /home/yahyaibr/QDay-TrustPay/contracts)
+INFO:Detectors:
+Detector: reentrancy-balance
+Reentrancy in CommerceEscrow._deposit(uint256) (src/CommerceEscrow.sol#91-103):
+	External call allowing reentrancy:
+	- token.safeTransferFrom(msg.sender,address(this),amount) (src/CommerceEscrow.sol#94)
+	Balance read before the call:
+	- beforeBalance = token.balanceOf(address(this)) (src/CommerceEscrow.sol#92)
+	Possible stale balance used after the call in a condition:
+	- received != amount (src/CommerceEscrow.sol#98)
+		- stale variable `received`
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities
+INFO:Detectors:
+Detector: reentrancy-benign
+Reentrancy in CommerceEscrow._deposit(uint256) (src/CommerceEscrow.sol#91-103):
+	External calls:
+	- token.safeTransferFrom(msg.sender,address(this),amount) (src/CommerceEscrow.sol#94)
+	State variables written after the call(s):
+	- totalLocked += amount (src/CommerceEscrow.sol#102)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-3
+INFO:Detectors:
+Detector: timestamp
+CommerceEscrow._deposit(uint256) (src/CommerceEscrow.sol#91-103) uses timestamp for comparisons
+	Dangerous comparisons:
+	- received != amount (src/CommerceEscrow.sol#98)
+CommerceEscrow.acceptOrder(uint256) (src/CommerceEscrow.sol#150-172) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp >= o.deadline (src/CommerceEscrow.sol#161)
+CommerceEscrow.markShipped(uint256,bytes32) (src/CommerceEscrow.sol#174-198) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp >= o.deadline (src/CommerceEscrow.sol#185)
+CommerceEscrow.confirmDelivery(uint256,bytes32) (src/CommerceEscrow.sol#200-224) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp >= o.deadline (src/CommerceEscrow.sol#211)
+CommerceEscrow.openDispute(uint256,bytes32) (src/CommerceEscrow.sol#260-276) uses timestamp for comparisons
+	Dangerous comparisons:
+	- o.status == Status.Delivered && block.timestamp >= o.deadline (src/CommerceEscrow.sol#267)
+CommerceEscrow.processTimeout(uint256) (src/CommerceEscrow.sol#278-306) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp < o.deadline (src/CommerceEscrow.sol#281)
+CommerceEscrow.isSolvent() (src/CommerceEscrow.sol#352-354) uses timestamp for comparisons
+	Dangerous comparisons:
+	- token.balanceOf(address(this)) >= totalLocked (src/CommerceEscrow.sol#353)
+DeliveryProof._verifyDeliveryProof(uint256,address,address,bytes32,uint256,bytes) (src/DeliveryProof.sol#24-41) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp >= expiry (src/DeliveryProof.sol#32)
+IdentityRegistry.register(bytes32,bool) (src/IdentityRegistry.sol#46-66) uses timestamp for comparisons
+	Dangerous comparisons:
+	- profiles[msg.sender].registeredAt != 0 (src/IdentityRegistry.sol#51)
+IdentityRegistry.isAuthorized(address,bytes32) (src/IdentityRegistry.sol#119-121) uses timestamp for comparisons
+	Dangerous comparisons:
+	- profiles[user].active && hasRole(role,user) (src/IdentityRegistry.sol#120)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+Detector: dead-code
+DeliveryProof._verifyDeliveryProof(uint256,address,address,bytes32,uint256,bytes) (src/DeliveryProof.sol#24-41) is never used and should be removed
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dead-code
+INFO:Slither:. analyzed (24 contracts with 102 detectors), 13 result(s) found

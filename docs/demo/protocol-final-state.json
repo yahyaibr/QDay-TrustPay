@@ -1,0 +1,8 @@
+{
+    "registry": "0x51B1D04EC733A7BcF46CB77f297D603eA39f2bfc",
+    "escrow": "0x14189945a10B4F41d8ca7eC8780F00A04269CcdD",
+    "total_users": 5,
+    "total_orders": 3,
+    "total_locked_raw": "0",
+    "solvent": true
+}

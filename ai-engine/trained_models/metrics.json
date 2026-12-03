@@ -1,0 +1,29 @@
+{
+  "0": {
+    "precision": 1.0,
+    "recall": 0.952,
+    "f1-score": 0.9754098360655737,
+    "support": 2250.0
+  },
+  "1": {
+    "precision": 0.6983240223463687,
+    "recall": 1.0,
+    "f1-score": 0.8223684210526315,
+    "support": 250.0
+  },
+  "accuracy": 0.9568,
+  "macro avg": {
+    "precision": 0.8491620111731844,
+    "recall": 0.976,
+    "f1-score": 0.8988891285591026,
+    "support": 2500.0
+  },
+  "weighted avg": {
+    "precision": 0.9698324022346368,
+    "recall": 0.9568,
+    "f1-score": 0.9601056945642795,
+    "support": 2500.0
+  },
+  "roc_auc": 1.0,
+  "dataset_type": "synthetic"
+}

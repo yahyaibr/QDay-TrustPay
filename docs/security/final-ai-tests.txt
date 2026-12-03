@@ -1,0 +1,22 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0 -- /home/yahyaibr/QDay-TrustPay/ai-engine/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/yahyaibr/QDay-TrustPay/ai-engine
+plugins: anyio-4.16.0
+collecting ... collected 13 items
+
+tests/test_ai.py::test_health PASSED                                     [  7%]
+tests/test_ai.py::test_normal_transaction PASSED                         [ 15%]
+tests/test_ai.py::test_suspicious_transaction PASSED                     [ 23%]
+tests/test_ai.py::test_invalid_features[amount--1] PASSED                [ 30%]
+tests/test_ai.py::test_invalid_features[account_age_days--1] PASSED      [ 38%]
+tests/test_ai.py::test_invalid_features[dispute_rate-2] PASSED           [ 46%]
+tests/test_ai.py::test_invalid_features[cancellation_rate--1] PASSED     [ 53%]
+tests/test_ai.py::test_invalid_features[guarantee_ratio-2] PASSED        [ 61%]
+tests/test_ai.py::test_dispute_advisory PASSED                           [ 69%]
+tests/test_ai.py::test_invalid_dispute_order PASSED                      [ 76%]
+tests/test_ai.py::test_gemini_failure PASSED                             [ 84%]
+tests/test_ai.py::test_invalid_image PASSED                              [ 92%]
+tests/test_ai.py::test_oversized_image PASSED                            [100%]
+
+============================== 13 passed in 3.25s ==============================

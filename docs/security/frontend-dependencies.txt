@@ -1,0 +1,6 @@
+frontend@0.1.0 /home/yahyaibr/QDay-TrustPay/frontend
+└─┬ viem@2.58.8
+  ├─┬ isows@1.0.7
+  │ └── ws@8.23.1 deduped
+  └── ws@8.23.1 overridden
+

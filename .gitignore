@@ -1,0 +1,35 @@
+.env
+.env.*
+!.env.example
+node_modules/
+__pycache__/
+.venv/
+*.pyc
+keystores/
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+frontend/.next/
+*.log
+
+# Python caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# TypeScript
+*.tsbuildinfo
+
+# Sensitive files
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials.json
+
+# Local files
+.DS_Store
+.idea/
+.vscode/

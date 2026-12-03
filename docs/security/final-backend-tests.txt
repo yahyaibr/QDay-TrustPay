@@ -1,0 +1,39 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0 -- /home/yahyaibr/QDay-TrustPay/backend/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/yahyaibr/QDay-TrustPay/backend
+configfile: pytest.ini
+plugins: asyncio-1.5.0, anyio-4.16.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 22 items
+
+tests/test_security.py::test_backend_health PASSED                       [  4%]
+tests/test_security.py::test_missing_authentication PASSED               [  9%]
+tests/test_security.py::test_invalid_jwt PASSED                          [ 13%]
+tests/test_security.py::test_unauthenticated_risk PASSED                 [ 18%]
+tests/test_security.py::test_authorized_participant[0x1111111111111111111111111111111111111111] PASSED [ 22%]
+tests/test_security.py::test_authorized_participant[0x2222222222222222222222222222222222222222] PASSED [ 27%]
+tests/test_security.py::test_idor_outsider PASSED                        [ 31%]
+tests/test_security.py::test_invalid_order_id[0] PASSED                  [ 36%]
+tests/test_security.py::test_invalid_order_id[-1] PASSED                 [ 40%]
+tests/test_security.py::test_invalid_order_id[115792089237316195423570985008687907853269984665640564039457584007913129639936] PASSED [ 45%]
+tests/test_security.py::test_invalid_risk_input[account_age_days--1] PASSED [ 50%]
+tests/test_security.py::test_invalid_risk_input[previous_orders--1] PASSED [ 54%]
+tests/test_security.py::test_invalid_risk_input[dispute_rate-1.5] PASSED [ 59%]
+tests/test_security.py::test_invalid_risk_input[cancellation_rate--0.5] PASSED [ 63%]
+tests/test_security.py::test_invalid_risk_input[orders_last_24h--1] PASSED [ 68%]
+tests/test_security.py::test_amount_derived_from_blockchain PASSED       [ 72%]
+tests/test_security.py::test_rate_limiting PASSED                        [ 77%]
+tests/test_security.py::test_blockchain_unavailable PASSED               [ 81%]
+tests/test_security.py::test_ai_unavailable PASSED                       [ 86%]
+tests/test_security.py::test_unsupported_image_type PASSED               [ 90%]
+tests/test_security.py::test_oversized_image PASSED                      [ 95%]
+tests/test_security.py::test_empty_image PASSED                          [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/fastapi/testclient.py:1
+  /home/yahyaibr/QDay-TrustPay/backend/.venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 22 passed, 1 warning in 2.07s =========================

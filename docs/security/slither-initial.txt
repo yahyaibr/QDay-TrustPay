@@ -1,0 +1,34 @@
+
+Detector: timestamp
+CommerceEscrow._deposit(uint256) (src/CommerceEscrow.sol#91-103) uses timestamp for comparisons
+	Dangerous comparisons:
+	- received != amount (src/CommerceEscrow.sol#98)
+CommerceEscrow.acceptOrder(uint256) (src/CommerceEscrow.sol#150-172) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp >= o.deadline (src/CommerceEscrow.sol#161)
+CommerceEscrow.markShipped(uint256,bytes32) (src/CommerceEscrow.sol#174-198) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp >= o.deadline (src/CommerceEscrow.sol#185)
+CommerceEscrow.confirmDelivery(uint256,bytes32) (src/CommerceEscrow.sol#200-224) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp >= o.deadline (src/CommerceEscrow.sol#211)
+CommerceEscrow.openDispute(uint256,bytes32) (src/CommerceEscrow.sol#260-276) uses timestamp for comparisons
+	Dangerous comparisons:
+	- o.status == Status.Delivered && block.timestamp >= o.deadline (src/CommerceEscrow.sol#267)
+CommerceEscrow.processTimeout(uint256) (src/CommerceEscrow.sol#278-306) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp < o.deadline (src/CommerceEscrow.sol#281)
+CommerceEscrow.isSolvent() (src/CommerceEscrow.sol#352-354) uses timestamp for comparisons
+	Dangerous comparisons:
+	- token.balanceOf(address(this)) >= totalLocked (src/CommerceEscrow.sol#353)
+IdentityRegistry.register(bytes32,bool) (src/IdentityRegistry.sol#46-66) uses timestamp for comparisons
+	Dangerous comparisons:
+	- profiles[msg.sender].registeredAt != 0 (src/IdentityRegistry.sol#51)
+IdentityRegistry.isAuthorized(address,bytes32) (src/IdentityRegistry.sol#114-116) uses timestamp for comparisons
+	Dangerous comparisons:
+	- profiles[user].active && hasRole(role,user) (src/IdentityRegistry.sol#115)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+. analyzed (13 contracts with 102 detectors), 9 result(s) found
+'forge clean' running (wd: /home/yahyaibr/QDay-TrustPay/contracts)
+'forge config --json' running
+'forge build --build-info --deny never --skip ./test/** ./script/** --force' running (wd: /home/yahyaibr/QDay-TrustPay/contracts)

@@ -1,0 +1,97 @@
+No files changed, compilation skipped
+
+Ran 16 tests for test/IdentityRegistry.t.sol:IdentityRegistryTest
+[PASS] test_AuthorizeCourier() (gas: 217588)
+[PASS] test_EnableSeller() (gas: 205330)
+[PASS] test_NoArbitratorPrivilegeResurrection() (gas: 314502)
+[PASS] test_NoCourierPrivilegeResurrection() (gas: 314405)
+[PASS] test_ReactivateUser() (gas: 244386)
+[PASS] test_RegisterBuyer() (gas: 179081)
+[PASS] test_RegisterSeller() (gas: 180765)
+[PASS] test_RevertDirectRoleGrant() (gas: 188956)
+[PASS] test_RevertDuplicateRegistration() (gas: 172926)
+[PASS] test_RevertEmptyMetadata() (gas: 32333)
+[PASS] test_RevertPrivilegeEscalation() (gas: 189225)
+[PASS] test_RevertSuspendedSeller() (gas: 208795)
+[PASS] test_RevertUnauthorizedSuspension() (gas: 175200)
+[PASS] test_RevertUnregisteredSeller() (gas: 34179)
+[PASS] test_SuspendUser() (gas: 190438)
+[PASS] test_UpdateMetadata() (gas: 186456)
+Suite result: ok. 16 passed; 0 failed; 0 skipped; finished in 17.26ms (23.48ms CPU time)
+
+Ran 38 tests for test/CommerceEscrow.t.sol:CommerceEscrowTest
+[PASS] testFuzz_DisputeFundConservation(uint256) (runs: 1000, μ: 731944, ~: 732539)
+[PASS] testFuzz_OrderAmounts(uint256,uint256) (runs: 1000, μ: 516483, ~: 515946)
+[PASS] test_AcceptanceTimeout() (gas: 450741)
+[PASS] test_CancelAfterAcceptance() (gas: 500369)
+[PASS] test_CancelBeforeAcceptance() (gas: 423756)
+[PASS] test_CompletePayment() (gas: 690617)
+[PASS] test_CreateOrder() (gas: 369944)
+[PASS] test_DeliveryTimeout() (gas: 587207)
+[PASS] test_DisputeBuyerWins() (gas: 727501)
+[PASS] test_DisputeLocksFunds() (gas: 643655)
+[PASS] test_DisputeSellerWins() (gas: 691510)
+[PASS] test_DualCollateral() (gas: 457388)
+[PASS] test_InspectionTimeout() (gas: 704131)
+[PASS] test_MultipleOrdersIsolation() (gas: 1060279)
+[PASS] test_RevertCancelAfterShipping() (gas: 516874)
+[PASS] test_RevertCrossChainReplay() (gas: 548666)
+[PASS] test_RevertCrossContractReplay() (gas: 553181)
+[PASS] test_RevertCrossOrderReplay() (gas: 984579)
+[PASS] test_RevertDeliveryBeforeShipping() (gas: 466876)
+[PASS] test_RevertDoubleAcceptance() (gas: 457207)
+[PASS] test_RevertDoublePayment() (gas: 660391)
+[PASS] test_RevertDoubleRefund() (gas: 413202)
+[PASS] test_RevertDoubleResolution() (gas: 727699)
+[PASS] test_RevertDuplicateDeliveryProof() (gas: 613780)
+[PASS] test_RevertExcessiveResolution() (gas: 660059)
+[PASS] test_RevertExpiredSignature() (gas: 539688)
+[PASS] test_RevertFakeDelivery() (gas: 526112)
+[PASS] test_RevertForgedSignature() (gas: 547878)
+[PASS] test_RevertModifiedEvidence() (gas: 547977)
+[PASS] test_RevertPrematureTimeout() (gas: 345769)
+[PASS] test_RevertSellerConfirmingDelivery() (gas: 526191)
+[PASS] test_RevertSettlementDuringDispute() (gas: 642776)
+[PASS] test_RevertUnauthorizedAcceptance() (gas: 348267)
+[PASS] test_RevertUnauthorizedDisputeResolution() (gas: 651185)
+[PASS] test_RevertUnauthorizedSettlement() (gas: 605544)
+[PASS] test_RevertUnauthorizedShipping() (gas: 444088)
+[PASS] test_ShippingTimeout() (gas: 539188)
+[PASS] test_ValidDeliverySignature() (gas: 599165)
+Suite result: ok. 38 passed; 0 failed; 0 skipped; finished in 381.51ms (512.12ms CPU time)
+
+Ran 1 test for test/CommerceInvariant.t.sol:CommerceInvariantTest
+[PASS]
+CommerceInvariantTest invariants:
+[PASS] invariant_EscrowSolvency
+[PASS] invariant_OrderAccounting
+[PASS] invariant_TotalFundConservation
+ CommerceInvariantTest invariants (runs: 256, calls: 32768, reverts: 0)
+
+╭-----------------+---------------+-------+---------+----------╮
+| Contract        | Selector      | Calls | Reverts | Discards |
++==============================================================+
+| CommerceHandler | acceptOrder   | 3271  | 0       | 0        |
+|-----------------+---------------+-------+---------+----------|
+| CommerceHandler | advanceTime   | 3235  | 0       | 0        |
+|-----------------+---------------+-------+---------+----------|
+| CommerceHandler | cancelOrder   | 3249  | 0       | 0        |
+|-----------------+---------------+-------+---------+----------|
+| CommerceHandler | completeOrder | 3155  | 0       | 0        |
+|-----------------+---------------+-------+---------+----------|
+| CommerceHandler | createOrder   | 3315  | 0       | 0        |
+|-----------------+---------------+-------+---------+----------|
+| CommerceHandler | deliverOrder  | 3376  | 0       | 0        |
+|-----------------+---------------+-------+---------+----------|
+| CommerceHandler | disputeOrder  | 3262  | 0       | 0        |
+|-----------------+---------------+-------+---------+----------|
+| CommerceHandler | resolveOrder  | 3290  | 0       | 0        |
+|-----------------+---------------+-------+---------+----------|
+| CommerceHandler | shipOrder     | 3306  | 0       | 0        |
+|-----------------+---------------+-------+---------+----------|
+| CommerceHandler | timeoutOrder  | 3309  | 0       | 0        |
+╰-----------------+---------------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 16.28s (16.26s CPU time)
+
+Ran 3 test suites in 16.30s (16.68s CPU time): 55 tests passed, 0 failed, 0 skipped (55 total tests)

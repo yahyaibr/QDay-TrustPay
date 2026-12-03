@@ -1,0 +1,14 @@
+{
+    "order_id": 3,
+    "buyer": "0xA0b1B84bB942E9Dd51b2654Bdd37D0be7Cfcb1ee",
+    "seller": "0xcf94dc8d9b1Ba9408aAF52037336D07d57E90927",
+    "courier": "0xD7f69D3Be6119d77128E0029163232b6F64Fe912",
+    "price_raw": "500000",
+    "seller_guarantee_raw": "100000",
+    "locked_amount_raw": "0",
+    "deadline": 1797542845,
+    "product_hash": "0x8a175bb1ae5c74e3e00fdb32c3d657970aef372716ef51dbbcbfb5ecbb46eb85",
+    "shipping_hash": "0xc695ae87ecc07d7491dff53507f88f650643144a441f59526c64e65893cb8d5b",
+    "delivery_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "status": "Resolved"
+}
