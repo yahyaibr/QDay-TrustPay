@@ -1,3 +1,4 @@
+import os
 import secrets
 
 from datetime import datetime, timedelta, timezone
@@ -43,13 +44,14 @@ async def challenge(
     db: AsyncSession = Depends(get_db)
 ):
     wallet = normalize_wallet(data.wallet)
+    domain = os.getenv("AUTH_DOMAIN", "127.0.0.1:3000")
     nonce = secrets.token_hex(32)
     now = datetime.now(timezone.utc)
     expiry = now + timedelta(minutes=5)
 
     message = (
         "QDay TrustPay Authentication\n"
-        "Domain: 127.0.0.1:3000\n"
+        f"Domain: {domain}\n"
         f"Wallet: {wallet}\n"
         "Chain ID: 44005\n"
         "Purpose: Sign in only. No transaction authorization.\n"
@@ -88,7 +90,7 @@ async def verify(
             AuthNonce.nonce == data.nonce,
             AuthNonce.wallet_address == wallet,
             AuthNonce.used.is_(False),
-            AuthNonce.expires_at > func.now()
+            AuthNonce.expires_at > func.clock_timestamp()
         )
     )
 
@@ -114,7 +116,7 @@ async def verify(
             AuthNonce.nonce == data.nonce,
             AuthNonce.wallet_address == wallet,
             AuthNonce.used.is_(False),
-            AuthNonce.expires_at > func.now()
+            AuthNonce.expires_at > func.clock_timestamp()
         )
         .values(used=True)
         .returning(AuthNonce.nonce)
@@ -132,12 +134,6 @@ async def verify(
         )
     )
 
-    user = await db.get(User, wallet)
-
-    if not user.active:
-        await db.rollback()
-        raise HTTPException(403, "Account suspended")
-
     await db.commit()
 
     return {
@@ -154,10 +150,11 @@ async def me(
 ):
     user = await db.get(User, wallet)
 
-    if user is None or not user.active:
+    if user is None:
         raise HTTPException(403, "Account unavailable")
 
     return {
         "wallet": wallet,
-        "authenticated": True
+        "authenticated": True,
+        "commercial_allowed": user.active
     }

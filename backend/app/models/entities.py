@@ -1,4 +1,5 @@
 from datetime import datetime
+from decimal import Decimal
 from sqlalchemy import (
     String, Text, Boolean, DateTime,
     ForeignKey, Numeric, Integer,
@@ -41,7 +42,7 @@ class Order(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     chain_id: Mapped[int] = mapped_column(default=44005)
     contract_address: Mapped[str] = mapped_column(String(42))
-    onchain_id: Mapped[int] = mapped_column(Numeric(78, 0))
+    onchain_id: Mapped[Decimal] = mapped_column(Numeric(78, 0))
 
     buyer: Mapped[str] = mapped_column(
         ForeignKey("users.wallet_address"), index=True
@@ -55,8 +56,8 @@ class Order(Base):
 
     product_name: Mapped[str] = mapped_column(String(200))
     product_hash: Mapped[str] = mapped_column(String(66))
-    price: Mapped[int] = mapped_column(Numeric(78, 0))
-    seller_guarantee: Mapped[int] = mapped_column(Numeric(78, 0))
+    price: Mapped[Decimal] = mapped_column(Numeric(78, 0))
+    seller_guarantee: Mapped[Decimal] = mapped_column(Numeric(78, 0))
     status: Mapped[str] = mapped_column(String(30))
     tx_hash: Mapped[str] = mapped_column(String(66))
 

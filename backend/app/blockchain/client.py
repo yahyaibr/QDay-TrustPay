@@ -2,13 +2,28 @@ import os
 
 from dotenv import load_dotenv
 from web3 import AsyncWeb3, AsyncHTTPProvider, Web3
+from app.core.numbers import uint_string
+from fastapi import HTTPException
+
+
+class BoundedRPCProvider(AsyncHTTPProvider):
+    active = 0
+
+    async def make_request(self, method, params):
+        if self.active >= 16:
+            raise HTTPException(429, "Blockchain request capacity exceeded", headers={"Retry-After": "2"})
+        self.active += 1
+        try:
+            return await super().make_request(method, params)
+        finally:
+            self.active -= 1
 
 load_dotenv()
 
 CHAIN_ID = int(os.environ["QDAY_CHAIN_ID"])
 
 w3 = AsyncWeb3(
-    AsyncHTTPProvider(
+    BoundedRPCProvider(
         os.environ["QDAY_RPC"],
         request_kwargs={"timeout": 15}
     )
@@ -71,7 +86,7 @@ async def token_info():
         "name": await token.functions.name().call(),
         "symbol": await token.functions.symbol().call(),
         "decimals": await token.functions.decimals().call(),
-        "total_supply_raw": str(
+        "total_supply_raw": uint_string(
             await token.functions.totalSupply().call()
         )
     }
@@ -84,10 +99,10 @@ async def wallet_balance(address):
 
     return {
         "wallet": wallet,
-        "native_balance_wei": str(
+        "native_balance_wei": uint_string(
             await w3.eth.get_balance(wallet)
         ),
-        "tusd8_balance_raw": str(
+        "tusd8_balance_raw": uint_string(
             await token.functions.balanceOf(wallet).call()
         ),
         "tusd8_decimals": await token.functions.decimals().call()

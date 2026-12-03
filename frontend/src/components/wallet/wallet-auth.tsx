@@ -8,6 +8,7 @@ import {
 
 import { ShieldCheck, LogIn, LogOut } from "lucide-react";
 
+import { assertWallet } from "@/lib/wallet-commerce";
 import { useAuth } from "@/context/auth-context";
 
 async function request(path: string, options: RequestInit) {
@@ -56,16 +57,19 @@ function AuthSession({ address }: { address: `0x${string}` }) {
       });
 
       if (
-        challenge.wallet.toLowerCase() !== address.toLowerCase()
+        challenge.wallet.toLowerCase() !== address.toLowerCase() ||
+        !String(challenge.message).split("\n").includes(`Domain: ${window.location.host}`)
       ) {
-        throw new Error("Wallet mismatch");
+        throw new Error("Sign-in challenge does not match this wallet or site.");
       }
 
+      assertWallet(address);
       const signature = await signMessage.mutateAsync({
         account: address,
         message: challenge.message
       });
 
+      assertWallet(address);
       const result = await request("verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -90,9 +94,12 @@ function AuthSession({ address }: { address: `0x${string}` }) {
         throw new Error("Invalid authenticated identity");
       }
 
+      assertWallet(address);
       setSession({
+        id: crypto.randomUUID(),
         wallet: address,
         token: result.access_token,
+        commercialAllowed: profile.commercial_allowed === true,
         expiresAt: Date.now() + result.expires_in * 1000
       });
 
@@ -131,7 +138,7 @@ function AuthSession({ address }: { address: `0x${string}` }) {
       <button
         onClick={login}
         disabled={busy}
-        className="flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-3 font-semibold text-white hover:bg-violet-500 disabled:opacity-50"
+        className="flex items-center gap-2 rounded-xl bg-cyan-500 px-4 py-3 font-semibold text-slate-950 hover:bg-cyan-400 disabled:opacity-50"
       >
         <LogIn size={18} />
         {busy ? "Authenticating..." : "Sign in with wallet"}

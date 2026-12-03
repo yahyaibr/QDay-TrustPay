@@ -1,78 +1,81 @@
-# QDay TrustPay - Installation Guide
+# TrustPay V2 installation
 
 ## Prerequisites
 
-- Git
-- Python 3.14
-- Node.js 24
-- Docker and Docker Compose
-- Foundry
-- MetaMask
-- Google Gemini API key
+Use Python 3.14, Node.js 24, PostgreSQL or Docker Compose, and MetaMask. Foundry is needed for contract tests. Gemini is needed for optional external AI analysis and image comparison.
 
-## 1. Clone the repository
+## Backend and database
 
-git clone --recurse-submodules https://github.com/yahyaibr/QDay-TrustPay.git
-cd QDay-TrustPay
+From the repository root, start the database and API.
 
-## 2. Smart contracts
-
-cd contracts
-forge build
-forge test -vv
-cd ..
-
-## 3. Backend
-
+```sh
 cd backend
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env
+cp -n .env.example .env
+```
 
-Replace the password and JWT secret placeholders.
-Use the same database password in DATABASE_URL.
-Generate secure random secrets using Python secrets.
+Set a strong PostgreSQL password and update the corresponding `DATABASE_URL`. Generate a separate strong JWT secret. Set `AUTH_DOMAIN` to the exact browser host and port. Keep real environment files outside version control.
 
+```sh
 docker compose up -d --wait
 python -m app.core.init_db
-uvicorn app.main:app --host 127.0.0.1 --port 8000
+uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-proxy-headers
+```
 
-## 4. AI Engine - Separate terminal
+Run the additive database upgrade on a backed-up database before starting the V2 API. It creates the catalog, immutable checkout snapshots, escrow event log, checkpoint and workspace evidence tables. Existing application data remains available.
 
+In another terminal from the repository root, run the indexer and leave it running.
+
+```sh
+cd backend
+source .venv/bin/activate
+python -m app.services.index_commerce
+```
+
+Use `--once` to scan one batch. The indexer starts at `DEPLOYMENT_BLOCK`. The deployment in the example environment uses block `4797751`. The API uses a live contract read for order detail. Order and activity lists catch up as the indexer reads confirmed blocks.
+
+## AI engine
+
+In another terminal from the repository root, start the private AI engine.
+
+```sh
 cd ai-engine
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env
+cp -n .env.example .env
+```
 
-Configure your Gemini API key.
+Set `GEMINI_API_KEY` in the AI engine environment. Set the same randomly generated `TRUSTPAY_AI_SERVICE_TOKEN` in the backend and AI engine environments. Use at least 32 characters and keep the token server-side. Keep this service private to the API and leave the model configuration on a deployment-supported Gemini model.
 
-uvicorn app.main:app --host 127.0.0.1 --port 8001
+```sh
+uvicorn app.main:app --host 127.0.0.1 --port 8001 --no-proxy-headers
+```
 
-## 5. Frontend - Separate terminal
+## Frontend
 
+In another terminal from the repository root, start the web application.
+
+```sh
 cd frontend
 npm ci
-npx next typegen
-npx tsc --noEmit
-cp .env.example .env.local
-npm run dev
+cp -n .env.example .env.local
+npm run dev -- --hostname 127.0.0.1
+```
 
-Open http://127.0.0.1:3000
+Open `http://127.0.0.1:3000`. For a production build, run `npm run build` and `npm run start -- --hostname 127.0.0.1`. Set `BACKEND_URL` before building if FastAPI runs at another address.
 
-## 6. Wallet Configuration
+## Wallet setup
 
-Network: QDay Testnet
-Chain ID: 44005
-RPC: https://rpc-test.qday.info
-Native currency: ETH
+Use QDay Aevum Testnet, chain ID `44005`, RPC `https://rpc-test.qday.info`, and native tQDAY for gas. Import tUSD8 at `0x456569838f1d43009A91ebA4263147Afd7233483` with six decimals. Courier and arbitrator roles require an authorized registry administrator. [QDay testnet setup](https://wiki.qday.info/guide/handbook/getting-started/)
 
-## 7. Security Notes
+FastAPI serves OpenAPI documentation at `http://127.0.0.1:8000/docs`. See [API usage](API.md) and [the demo runbook](DEMO.md).
 
-Never commit real environment files or private keys.
-Use only testnet funds.
-AI recommendations are advisory only.
-The existing deployment is configured for demonstration.
-Marketplace participants and some demo order IDs are fixed.
-Production use requires further security hardening.
+
+## Security operations
+
+Start the API with `--no-proxy-headers` as shown above. This keeps forwarded headers from changing the transport identity charged by the rate limiter. A proxy shares its peer budget across clients. For a public deployment, configure trusted-proxy client rate limiting at the ingress with a shared store and keep the origin private. Use TLS for any AI service link that crosses hosts.
+
+To remove expired challenges from an authorized database, run `python -m app.core.cleanup_nonces --batch-size 1000` in the backend environment. Each call is bounded and skips locked rows. Schedule it through the deployment's maintenance process as needed.

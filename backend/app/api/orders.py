@@ -20,6 +20,8 @@ logger = logging.getLogger(__name__)
 async def stats():
     try:
         return await protocol_stats()
+    except HTTPException:
+        raise
     except Exception:
         logger.exception("Protocol stats failed")
         raise HTTPException(
@@ -45,6 +47,8 @@ async def order_details(order_id: int):
             detail="Order not found"
         )
 
+    except HTTPException:
+        raise
     except Exception:
         logger.exception("Order retrieval failed")
         raise HTTPException(

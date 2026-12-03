@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 from dotenv import load_dotenv
 from fastapi import HTTPException, Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from web3 import Web3
 
 load_dotenv()
 
@@ -43,7 +44,10 @@ def get_current_wallet(
             audience=AUDIENCE,
             options={"require": ["sub", "exp", "iat", "iss", "aud"]}
         )
-        return payload["sub"]
+        wallet = payload["sub"]
+        if not isinstance(wallet, str) or not Web3.is_address(wallet):
+            raise jwt.InvalidTokenError("Invalid wallet subject")
+        return Web3.to_checksum_address(wallet)
 
     except jwt.InvalidTokenError:
         raise HTTPException(401, "Invalid or expired token")
