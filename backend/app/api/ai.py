@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from web3 import Web3
 from web3.exceptions import ContractLogicError
 
+from app.services.agent_chain import registered_commerce_account
 from app.core.security import get_current_wallet
 from app.core.database import get_db
 from app.models.entities import Order, User
@@ -115,8 +116,13 @@ async def authorized_order(order_id: int, wallet: str):
         order["seller"].lower()
     }
 
-    if wallet not in participants:
-        raise HTTPException(403, "Access denied")
+    if wallet.lower() not in participants:
+        try:
+            account = await registered_commerce_account(wallet)
+        except Exception:
+            account = None
+        if not account or account.lower() != order["buyer"].lower():
+            raise HTTPException(403, "Access denied")
 
     return order
 

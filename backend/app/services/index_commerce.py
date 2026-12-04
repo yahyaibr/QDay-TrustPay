@@ -9,7 +9,7 @@ from sqlalchemy.dialects.postgresql import insert
 from web3 import Web3
 from web3._utils.events import get_event_data
 
-from app.api.commerce import matches_snapshot
+from app.services.catalog_terms import matches_snapshot
 from app.models.commerce import Checkout, IndexCursor, OrderEvent
 from app.blockchain.client import w3, verify_network
 from app.blockchain.contracts import ESCROW_ADDRESS, escrow, get_order

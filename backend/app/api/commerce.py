@@ -19,6 +19,8 @@ from app.core.numbers import uint_string
 from app.models.commerce import Checkout, IndexCursor, OrderEvent, Product, WorkspaceEvidence
 from app.core.security import get_current_wallet
 from app.models.entities import Order, User
+from app.services.agent_chain import registered_commerce_account
+from app.services.catalog_terms import matches_snapshot, product_data
 
 router = APIRouter(prefix="/commerce", tags=["Commerce V2"])
 DB = Annotated[AsyncSession, Depends(get_db)]
@@ -85,13 +87,6 @@ async def require_role(wallet, role, db):
         raise HTTPException(403, "Commercial access suspended")
     if not await has_role(wallet, role):
         raise HTTPException(403, f"{role.title()} authorization required")
-
-
-def product_data(product):
-    return {
-        key: getattr(product, key)
-        for key in ("id", "seller", "name", "category", "description", "image_url", "active")
-    } | {"price_raw": uint_string(product.price_raw), "guarantee_raw": uint_string(product.guarantee_raw)}
 
 
 async def find_product(db, product_id, seller=None):
@@ -179,10 +174,6 @@ async def checkout(product_id: str, data: CheckoutInput, db: DB, wallet: Wallet)
     return terms | {"product_hash": digest}
 
 
-def matches_snapshot(snapshot, order):
-    return all(snapshot[key] == order[key].lower() for key in ("buyer", "seller", "courier", "price_raw")) and snapshot["guarantee_raw"] == order["seller_guarantee_raw"]
-
-
 RawTokenAmount = Annotated[str, StringConstraints(pattern=r"^(0|[1-9][0-9]*)$")]
 
 
@@ -212,7 +203,14 @@ async def workspace_orders(db: DB, wallet: Wallet, role: Literal["mine", "seller
         await require_role(wallet, "ARBITRATOR", db)
         conditions.append(Order.status.in_(["Disputed", "Resolved"]))
     elif role in ("mine", "disputes"):
-        conditions.append(or_(Order.buyer == address, Order.seller == address, Order.courier == address))
+        buyer_addresses = [address]
+        try:
+            account = await registered_commerce_account(wallet)
+        except Exception:
+            account = None
+        if account:
+            buyer_addresses.append(account)
+        conditions.append(or_(Order.buyer.in_(buyer_addresses), Order.seller == address, Order.courier == address))
         if role == "disputes":
             conditions.append(Order.status.in_(["Disputed", "Resolved"]))
     else:
@@ -289,6 +287,15 @@ async def evidence_access(order_id, wallet, db):
     order = await live_order(order_id)
     roles = {order[key].lower(): key for key in ("buyer", "seller", "courier")}
     role = roles.get(wallet.lower())
+    if role is None or (
+        role == "seller" and order["status"] == "Shipped"
+    ):
+        try:
+            account = await registered_commerce_account(wallet)
+        except Exception:
+            account = None
+        if account and account.lower() == order["buyer"].lower():
+            role = "buyer"
     if role is None and order["status"] in ("Disputed", "Resolved") and await has_role(wallet, "ARBITRATOR"):
         await require_role(wallet, "ARBITRATOR", db)
         role = "arbitrator"

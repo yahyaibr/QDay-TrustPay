@@ -14,6 +14,7 @@ import WalletConnect from "@/components/wallet/wallet-connect";
 const navigation = [
   ["/", "Overview", LayoutDashboard],
   ["/marketplace", "Marketplace", Store],
+  ["/agents", "Agent control", ShieldCheck],
   ["/orders", "My orders", PackageCheck],
   ["/seller", "Seller center", Boxes],
   ["/delivery", "Delivery", Truck],

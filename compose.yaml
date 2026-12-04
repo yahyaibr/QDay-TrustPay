@@ -1,0 +1,138 @@
+x-backend: &backend
+  image: trustpay-backend:local
+  build:
+    context: .
+    dockerfile: deploy/python.Dockerfile
+    args:
+      SERVICE: backend
+  security_opt: [no-new-privileges:true]
+
+x-chain-db: &chain-db
+  DATABASE_URL: postgresql+asyncpg://trustpay:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/trustpay
+  QDAY_RPC: https://rpc-test.qday.info
+  QDAY_CHAIN_ID: "44005"
+  TUSD8_ADDRESS: "0x456569838f1d43009A91ebA4263147Afd7233483"
+  REGISTRY_ADDRESS: "0x51B1D04EC733A7BcF46CB77f297D603eA39f2bfc"
+  ESCROW_ADDRESS: "0x14189945a10B4F41d8ca7eC8780F00A04269CcdD"
+  DEPLOYMENT_BLOCK: "4797751"
+  COMMERCE_ACCOUNT_FACTORY: ${COMMERCE_ACCOUNT_FACTORY:-}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: trustpay
+      POSTGRES_DB: trustpay
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "trustpay", "-d", "trustpay"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  init-db:
+    <<: *backend
+    command: ["python", "-m", "app.core.init_db"]
+    environment: *chain-db
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  backend:
+    <<: *backend
+    restart: unless-stopped
+    command: ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-proxy-headers"]
+    environment:
+      <<: *chain-db
+      AUTH_DOMAIN: ${AUTH_DOMAIN:-127.0.0.1:3000}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      AI_SERVICE_URL: http://ai-engine:8001
+      TRUSTPAY_AI_SERVICE_TOKEN: ${TRUSTPAY_AI_SERVICE_TOKEN:?Set TRUSTPAY_AI_SERVICE_TOKEN}
+    depends_on:
+      init-db:
+        condition: service_completed_successfully
+      ai-engine:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 15s
+      timeout: 4s
+      retries: 6
+
+  ai-engine:
+    build:
+      context: .
+      dockerfile: deploy/ai.Dockerfile
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      TRUSTPAY_AI_SERVICE_TOKEN: ${TRUSTPAY_AI_SERVICE_TOKEN:?Set TRUSTPAY_AI_SERVICE_TOKEN}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os; from urllib.request import Request, urlopen; urlopen(Request('http://127.0.0.1:8001/health', headers={'Authorization': 'Bearer ' + os.environ['TRUSTPAY_AI_SERVICE_TOKEN']}), timeout=2)"]
+      interval: 15s
+      timeout: 4s
+      retries: 8
+
+  indexer:
+    <<: *backend
+    restart: unless-stopped
+    command: ["python", "-m", "app.services.index_commerce"]
+    environment: *chain-db
+    depends_on:
+      init-db:
+        condition: service_completed_successfully
+
+  agent-worker:
+    <<: *backend
+    restart: unless-stopped
+    command: ["python", "-m", "app.services.agent_worker"]
+    environment:
+      <<: *chain-db
+      AGENT_ENABLE_SUBMISSION: ${AGENT_ENABLE_SUBMISSION:-false}
+      AGENT_SESSION_PRIVATE_KEY: ${AGENT_SESSION_PRIVATE_KEY:-}
+      AGENT_MAX_FEE_WEI: ${AGENT_MAX_FEE_WEI:-100000000000000000}
+    depends_on:
+      init-db:
+        condition: service_completed_successfully
+
+  frontend:
+    build:
+      context: .
+      dockerfile: deploy/frontend.Dockerfile
+      args:
+        NEXT_PUBLIC_COMMERCE_ACCOUNT_FACTORY: ${COMMERCE_ACCOUNT_FACTORY:-}
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>{if(!r.ok) process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+
+  https:
+    profiles: [public]
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:-localhost}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      frontend:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  caddy-data:

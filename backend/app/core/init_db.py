@@ -5,12 +5,14 @@ from sqlalchemy import Column, MetaData, String, Table, select, text
 
 from app.core.database import Base, engine
 from app.models import entities
+from app.models.agent import PurchaseTask
 from app.models.commerce import Checkout, IndexCursor, OrderEvent, Product, WorkspaceEvidence
 
 MIGRATIONS = {
     "0001_commerce_v2": tuple(
         model.__table__ for model in (Product, Checkout, IndexCursor, OrderEvent, WorkspaceEvidence)
     ),
+    "0002_agent_tasks": (PurchaseTask.__table__,),
 }
 history = Table("trustpay_schema_migrations", MetaData(), Column("revision", String(80), primary_key=True))
 
@@ -28,6 +30,11 @@ async def main():
                 if revision in applied:
                     continue
                 await conn.run_sync(lambda sync: Base.metadata.create_all(sync, tables=tables))
+                await conn.execute(history.insert().values(revision=revision))
+                print(f"Applied {revision}")
+            revision = "0003_agent_nonce_recovery"
+            if revision not in applied:
+                await conn.execute(text("ALTER TABLE agent_purchase_tasks ADD COLUMN IF NOT EXISTS replacement_raw_tx TEXT"))
                 await conn.execute(history.insert().values(revision=revision))
                 print(f"Applied {revision}")
         print("Database schema is current.")

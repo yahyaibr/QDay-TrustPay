@@ -1,7 +1,9 @@
-import { parseAbi, type Abi } from "viem";
+import { getAddress, isAddress, parseAbi, zeroAddress, type Abi } from "viem";
 
 import registryAbi from "@/lib/abis/IdentityRegistry.json";
 import escrowAbi from "@/lib/abis/CommerceEscrow.json";
+import factoryAbi from "@/lib/abis/CommerceAccountFactory.json";
+import accountAbi from "@/lib/abis/CommerceAccount.json";
 
 export const REGISTRY = {
   address: "0x51B1D04EC733A7BcF46CB77f297D603eA39f2bfc",
@@ -23,3 +25,10 @@ export const TUSD8 = {
     "function symbol() view returns (string)"
   ]),
 } as const;
+
+const configuredFactory = process.env.NEXT_PUBLIC_COMMERCE_ACCOUNT_FACTORY ?? "";
+export const COMMERCE_ACCOUNT_FACTORY = {
+  address: isAddress(configuredFactory) ? getAddress(configuredFactory) : zeroAddress,
+  abi: factoryAbi as Abi,
+};
+export const COMMERCE_ACCOUNT_ABI = accountAbi as Abi;

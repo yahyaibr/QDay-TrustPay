@@ -3,7 +3,7 @@ from io import BytesIO
 from PIL import Image, ImageOps
 from google.genai import types
 
-from app.services.gemini_service import client, MODEL
+from app.services.gemini_service import MODEL, gemini_client
 
 Image.MAX_IMAGE_PIXELS = 16000000
 
@@ -38,7 +38,7 @@ def compare_products(expected: bytes, received: bytes):
     expected_image = prepare_image(expected)
     received_image = prepare_image(received)
 
-    response = client.models.generate_content(
+    response = gemini_client().models.generate_content(
         model=MODEL,
         contents=[
             "Reference product image:",

@@ -80,7 +80,7 @@ export function AuthProvider({
     if (previousSession.current && previousSession.current !== session?.id) {
       const old = previousSession.current;
       queryClient.removeQueries({
-        predicate: ({ queryKey }) => ["orders", "evidence", "seller-products"].includes(String(queryKey[0]))
+        predicate: ({ queryKey }) => ["orders", "evidence", "seller-products", "agent-purchases"].includes(String(queryKey[0]))
           && queryKey.includes(old),
       });
     }

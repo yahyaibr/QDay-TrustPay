@@ -73,3 +73,42 @@ test("order IDs and on-chain amounts fit uint256 without numeric coercion", () =
   assert.equal(parseOrderId("0"), null);
   assert.throws(() => requireRawAmount(overflow, "payment"), /Missing or invalid payment/);
 });
+
+test("agent purchase scope matches the backend UTF-8 commitment", () => {
+  const product = {
+    id: "a".repeat(32), seller: `0x${"1".repeat(40)}`, name: "Café 🧾", category: "test",
+    description: 'Line\n"two"', image_url: "https://example.test/a.png", active: true,
+    price_raw: "45000000", guarantee_raw: "5000000",
+  };
+  const buyer = `0x${"2".repeat(40)}`;
+  const courier = `0x${"3".repeat(40)}`;
+  const escrow = "0x14189945a10B4F41d8ca7eC8780F00A04269CcdD";
+  assert.equal(commerce.agentPurchaseScope(product, buyer, courier, escrow),
+    "0x803a5227aa32d9ec68d6c8b0935f04ee523ee8588d0c9fc41adf724e50bd455b");
+});
+
+
+const buyer = "0x" + "11".repeat(20);
+const seller = "0x" + "22".repeat(20);
+const courier = "0x" + "44".repeat(20);
+const outsider = "0x" + "33".repeat(20);
+
+const roleCases = [
+  ["dual role can accept", seller, 44005, "Created", buyer, "seller"],
+  ["dual role can ship", seller, 44005, "Accepted", buyer, "seller"],
+  ["dual role can sign delivery", seller, 44005, "Shipped", buyer, "buyer"],
+  ["dual role can settle", seller, 44005, "Delivered", buyer, "buyer"],
+  ["unrelated wallet denied", outsider, 44005, "Shipped", undefined, undefined],
+  ["wrong smart account denied", outsider, 44005, "Shipped", seller, undefined],
+  ["wrong chain denied", seller, 1, "Created", buyer, undefined],
+];
+
+for (const [name, wallet, chain, status, account, expected] of roleCases) {
+  test(name, () => {
+    assert.equal(
+      commerce.resolveOrderRole(wallet, chain,
+        { buyer, seller, courier, status }, account, false),
+      expected
+    );
+  });
+}

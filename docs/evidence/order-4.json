@@ -1,0 +1,63 @@
+{
+  "order_id": "4",
+  "status": "Completed",
+  "locked_amount_raw": "0",
+  "events": [
+    {
+      "order_id": "4",
+      "event": "OrderCreated",
+      "tx_hash": "0xceb46dee2f70bea6b901b1a086a46dd2531184e4bfd1c2da8728abf6e22343fd",
+      "block": 4886802,
+      "log_index": 2,
+      "details": {
+        "orderId": "4",
+        "buyer": "0x6E64A37ABaA455c1C265c007cAB3CaBD3A421408",
+        "seller": "0xA0b1B84bB942E9Dd51b2654Bdd37D0be7Cfcb1ee",
+        "price": "200000",
+        "guarantee": "100000"
+      }
+    },
+    {
+      "order_id": "4",
+      "event": "OrderAccepted",
+      "tx_hash": "0x8d586b652f8d10859474a02556480d77c3584d3efae14e6bf1d8b82b1de9f0cf",
+      "block": 4887373,
+      "log_index": 1,
+      "details": {
+        "orderId": "4"
+      }
+    },
+    {
+      "order_id": "4",
+      "event": "OrderShipped",
+      "tx_hash": "0x31023921519cbd97e072dca8199a37a13b0f6184d6247e1800734f26d0a60b15",
+      "block": 4887460,
+      "log_index": 0,
+      "details": {
+        "orderId": "4",
+        "shippingHash": "0x91f61ea15f34051be07f3a9c4f66b188a99c2fd31fa83949030b3cec6d53ede4"
+      }
+    },
+    {
+      "order_id": "4",
+      "event": "OrderDelivered",
+      "tx_hash": "0xf9c4452683c3b5d2bb3aca83c5ffa693bcc59b29508bf244a46e24919ee60957",
+      "block": 4887972,
+      "log_index": 0,
+      "details": {
+        "orderId": "4",
+        "deliveryHash": "0xe323edb88801e68755ca8bec4073a2bb49046ea5334b026e9f391747ebe5baf0"
+      }
+    },
+    {
+      "order_id": "4",
+      "event": "OrderCompleted",
+      "tx_hash": "0x9758b2496fa16e6cd922d0c702f8e7c583c9cb3820674c381ffc8ecd80adc5b9",
+      "block": 4888020,
+      "log_index": 1,
+      "details": {
+        "orderId": "4"
+      }
+    }
+  ]
+}

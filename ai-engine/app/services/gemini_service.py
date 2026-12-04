@@ -1,5 +1,6 @@
 import os
 import json
+from functools import lru_cache
 
 from pathlib import Path
 from dotenv import load_dotenv
@@ -13,13 +14,16 @@ MODEL = os.getenv(
     "gemini-3.5-flash-lite"
 )
 
-client = genai.Client(
-    api_key=os.environ["GEMINI_API_KEY"]
-)
+@lru_cache(maxsize=1)
+def gemini_client():
+    key = os.getenv("GEMINI_API_KEY")
+    if not key:
+        raise RuntimeError("Gemini advisory service is unconfigured")
+    return genai.Client(api_key=key)
 
 
 def analyze_dispute(evidence: dict):
-    response = client.models.generate_content(
+    response = gemini_client().models.generate_content(
         model=MODEL,
         contents=json.dumps(evidence),
         config=types.GenerateContentConfig(

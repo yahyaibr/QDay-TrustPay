@@ -79,3 +79,19 @@ FastAPI serves OpenAPI documentation at `http://127.0.0.1:8000/docs`. See [API u
 Start the API with `--no-proxy-headers` as shown above. This keeps forwarded headers from changing the transport identity charged by the rate limiter. A proxy shares its peer budget across clients. For a public deployment, configure trusted-proxy client rate limiting at the ingress with a shared store and keep the origin private. Use TLS for any AI service link that crosses hosts.
 
 To remove expired challenges from an authorized database, run `python -m app.core.cleanup_nonces --batch-size 1000` in the backend environment. Each call is bounded and skips locked rows. Schedule it through the deployment's maintenance process as needed.
+
+## V3 root deployment
+
+Use the [Docker and deployment instructions](DEPLOYMENT.md) to start all services from the repository root. This stack uses its own Compose-managed data volume.
+
+## Reproduce local agent and guest checks
+
+After installing the backend virtual environment, Foundry, PostgreSQL binaries and Node 24:
+
+```sh
+bash scripts/test-agent-local.sh
+node --test --test-isolation=none scripts/pq-delivery.test.mjs
+TRUSTPAY_BROWSER_ORIGIN=http://127.0.0.1:3000 node --test --test-isolation=none scripts/guest-browser.test.mjs
+```
+
+The agent test fills temporary PostgreSQL and Anvil instances on loopback ports 55448 and 58545 and stops both at exit. It sends only local Anvil transactions. The guest test needs Chromium and the running loopback frontend.

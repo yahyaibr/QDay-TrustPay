@@ -50,6 +50,8 @@ app.include_router(ai_router)
 
 from app.api.commerce import router as commerce_router
 app.include_router(commerce_router)
+from app.api.agents import router as agent_router
+app.include_router(agent_router)
 
 
 app.add_middleware(RequestLimits)

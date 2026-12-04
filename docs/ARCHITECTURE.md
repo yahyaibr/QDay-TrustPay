@@ -26,3 +26,13 @@ The indexer processes at most 500 blocks per batch, three blocks behind the head
 The buyer signs the deployed EIP-712 `Delivery` message. The message covers the order ID, buyer, courier, evidence hash and expiry. The domain covers chain ID and verifying contract. The application checks the digest when signing and verifies an externally shared proof before simulating courier submission. The contract verifies the signature again and enforces the assigned courier and order state.
 
 Gemini input is untrusted evidence and generated output is advisory text. The AI engine has no signing credentials or settlement integration. An authorized arbitrator enters and confirms a settlement split in the order UI and then reviews the simulated transaction in their wallet. The contract enforces conservation of locked funds.
+
+## V3 purchase worker
+
+The [agent architecture](AGENT-ARCHITECTURE.md) documents the PostgreSQL execution log, restricted signer and factory association. V3 reuses the V2 escrow and delivery state machine.
+
+## Protected cash on delivery prototype
+
+`ProtectedCOD.sol` is an optional, separate escrow. Reservation locks the buyer deposit for one day. Seller acceptance adds agreed collateral and opens a 14-day delivery window. The cash due is the original price minus the reservation deposit and moves offline. A courier submits the buyer's signature over order terms, remainder and evidence digest. Buyer acceptance or the end of a two-day inspection releases the deposit and returns the guarantee to the seller. When acceptance or delivery is missed, the contract returns posted collateral. A buyer or seller can dispute before the deadline. Only an independent authorized human arbitrator can award refusal compensation or allocate locked funds in a wrong-item claim. Cash recovery outside escrow remains an offline process.
+
+Both buyer and courier can misrepresent physical events. Their cryptographic attestation establishes authorship and agreement on the claimed payment, while physical verification belongs to the merchant and courier. Local tests cover matching and modified evidence, timeout and human resolution. The marketplace and Aevum deployment for this prototype are pending.

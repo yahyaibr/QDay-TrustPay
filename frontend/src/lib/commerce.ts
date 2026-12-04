@@ -1,4 +1,4 @@
-import { formatUnits, isAddress, maxUint256, parseUnits, type Address, type Hex } from "viem";
+import { encodeAbiParameters, formatUnits, isAddress, keccak256, maxUint256, parseUnits, toHex, type Address, type Hex } from "viem";
 
 export type Product = {
   id: string; name: string; category: string; description: string; image_url: string;
@@ -17,6 +17,22 @@ export type OrderPage = {
 };
 export type Evidence = { id: string; wallet: Address; kind: string; text: string; digest: Hex };
 export type Stats = { total_locked_raw: string; total_orders: number; total_users: number; solvent: boolean };
+
+export function agentPurchaseScope(product: Product, buyer: Address, courier: Address, escrow: Address) {
+  const terms = {
+    active: product.active, buyer: buyer.toLowerCase(), category: product.category,
+    chain_id: 44005, courier: courier.toLowerCase(), description: product.description,
+    escrow: escrow.toLowerCase(), guarantee_raw: product.guarantee_raw,
+    id: product.id, image_url: product.image_url, name: product.name, price_raw: product.price_raw,
+    seller: product.seller.toLowerCase(), version: 1,
+  };
+  // The backend hashes the same compact, key-sorted UTF-8 JSON.
+  const digest = keccak256(toHex(JSON.stringify(terms, Object.keys(terms).sort())));
+  return keccak256(encodeAbiParameters(
+    [{ type: "bytes32" }, { type: "uint256" }, { type: "uint256" }, { type: "bytes32" }],
+    [keccak256(toHex(`TrustPay listing v1:${product.id}`)), BigInt(product.price_raw), BigInt(product.guarantee_raw), digest],
+  ));
+}
 
 const tokenDecimals = 6;
 const unsignedInteger = /^(0|[1-9][0-9]*)$/;
@@ -156,4 +172,30 @@ export function describe(error: unknown) {
   if (error.name === "TimeoutError") return "The request timed out. Try again.";
   if ("shortMessage" in error && typeof error.shortMessage === "string") return error.shortMessage;
   return error.message;
+}
+
+export function resolveOrderRole(
+  address: string | undefined,
+  chainId: number | undefined,
+  order: Pick<Order, "buyer" | "seller" | "courier" | "status"> | undefined,
+  buyerAccount: string | undefined,
+  arbitrator: boolean,
+) {
+  if (!address || !order || chainId !== 44005) return undefined;
+
+  const same = (a: string, b: string) =>
+    a.toLowerCase() === b.toLowerCase();
+
+  const ownsBuyer = !!buyerAccount && same(buyerAccount, order.buyer);
+
+  if (ownsBuyer && same(address, order.seller) &&
+      ["Created", "Accepted"].includes(order.status)) {
+    return "seller";
+  }
+
+  if (ownsBuyer) return "buyer";
+
+  return (["buyer", "seller", "courier"] as const)
+    .find((role) => same(address, order[role]))
+    ?? (arbitrator ? "arbitrator" : undefined);
 }

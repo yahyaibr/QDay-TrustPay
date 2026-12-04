@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useConnection, useSignTypedData } from "wagmi";
-import { hashTypedData, recoverTypedDataAddress, zeroHash, type Hex } from "viem";
+import { useConnection, useReadContract, useSignMessage, useSignTypedData } from "wagmi";
+import { getAddress, hashTypedData, isAddress, recoverTypedDataAddress, zeroAddress, zeroHash, type Address, type Hex } from "viem";
 import { toast } from "sonner";
 import { EventList, Heading, ProductImage, QueryState } from "@/components/commerce-ui";
 import OrderAI from "@/components/order-ai";
 import { useAuth } from "@/context/auth-context";
-import { ESCROW } from "@/config/contracts";
-import { api, describe, money, parseTokenInput, requireRawAmount, validateOrder, type Evidence, type Order } from "@/lib/commerce";
+import { COMMERCE_ACCOUNT_ABI, COMMERCE_ACCOUNT_FACTORY, ESCROW } from "@/config/contracts";
+import { resolveOrderRole, api, describe, money, parseTokenInput, requireRawAmount, validateOrder, type Evidence, type Order } from "@/lib/commerce";
 import { deliveryData, parseProof } from "@/lib/delivery";
 import { assertCommercialAccess, assertWallet, useCommerceTransaction, useRole } from "@/lib/wallet-commerce";
 
@@ -33,9 +33,15 @@ export default function OrderDetail({ id, dispute = false }: { id: string; dispu
     retry: false, refetchInterval: 12000,
   });
   const data = order.error ? undefined : order.data;
-  const role = data && address && chainId === 44005
-    ? (["buyer", "seller", "courier"] as const).find((key) => same(address, data[key])) ?? (arb.data === true ? "arbitrator" : undefined)
-    : undefined;
+  const owned = useReadContract({
+    ...COMMERCE_ACCOUNT_FACTORY, chainId: 44005, functionName: "accounts", args: [address ?? zeroAddress],
+    query: { enabled: !!address && chainId === 44005 && COMMERCE_ACCOUNT_FACTORY.address !== zeroAddress },
+  });
+  const buyerAccount = typeof owned.data === "string" && isAddress(owned.data) && data
+    && owned.data !== zeroAddress && same(owned.data, data.buyer) ? getAddress(owned.data) : undefined;
+  const role = resolveOrderRole(
+    address, chainId, data, buyerAccount, arb.data === true
+  );
   const evidence = useQuery({
     queryKey: ["evidence", id, session?.wallet, session?.id],
     queryFn: ({ signal }) => api<Evidence[]>(`/commerce/orders/${id}/evidence`, session?.token, { signal }),
@@ -69,7 +75,7 @@ export default function OrderDetail({ id, dispute = false }: { id: string; dispu
           {data.events.filter((event) => event.event === "OrderResolved").map((event) => <p key={event.tx_hash}>Buyer allocation {money(event.details?.buyerAmount)} · Seller allocation {money(event.details?.sellerAmount)}</p>)}
         </section>
       </div>
-      <Actions key={`${id}:${address}:${chainId}:${data.status}:${session?.id}`} order={data} role={role} authorized={role === "seller" ? sellerAuth.data === true : role === "courier" ? courierAuth.data === true : true} evidence={evidence.data ?? []} />
+      <Actions key={`${id}:${address}:${chainId}:${data.status}:${session?.id}`} order={data} buyerAccount={buyerAccount} role={role} authorized={role === "seller" ? sellerAuth.data === true : role === "courier" ? courierAuth.data === true : true} evidence={evidence.data ?? []} />
       <section className="panel stack"><h2>On-chain timeline</h2><EventList events={data.events} /></section>
       <section className="panel stack"><h2>Shipping, delivery and dispute evidence</h2>
         <p className="muted wrap">Shipping hash {displayEvidenceHash(data.shipping_hash)}</p>
@@ -86,11 +92,12 @@ export default function OrderDetail({ id, dispute = false }: { id: string; dispu
   </div>;
 }
 
-function Actions({ order, role, authorized, evidence }: { order: Order; role: string | undefined; authorized: boolean; evidence: Evidence[] }) {
+function Actions({ order, buyerAccount, role, authorized, evidence }: { order: Order; buyerAccount?: Address; role: string | undefined; authorized: boolean; evidence: Evidence[] }) {
   const { session } = useAuth();
   const cache = useQueryClient();
   const transaction = useCommerceTransaction();
   const sign = useSignTypedData();
+  const signMessage = useSignMessage();
   const [now, setNow] = useState(0);
   const [proof, setProof] = useState("");
   const [hashes, setHashes] = useState<Partial<Record<string, Hex>>>({});
@@ -130,7 +137,9 @@ function Actions({ order, role, authorized, evidence }: { order: Order; role: st
         await assertCommercialAccess(session?.token, account);
       }
       if (payment) await fund(payment);
-      await submit(ESCROW, name, [id, ...args]);
+      const target = buyerAccount && ["cancelOrder", "acceptDelivery", "openDispute"].includes(name)
+        ? { address: buyerAccount, abi: COMMERCE_ACCOUNT_ABI } : ESCROW;
+      await submit(target, name, [id, ...args]);
       await refresh();
     });
   }
@@ -141,12 +150,21 @@ function Actions({ order, role, authorized, evidence }: { order: Order; role: st
       const block = await client.getBlock();
       const live = await api<Order>(`/commerce/orders/${id}`).then(validateOrder);
       const expiry = [BigInt(live.deadline), block.timestamp + 3600n].reduce((a, b) => a < b ? a : b);
-      if (expiry <= block.timestamp || live.status !== "Shipped" || !same(account, live.buyer)) throw new Error("A current shipped order and its buyer wallet are required.");
+      if (expiry <= block.timestamp || live.status !== "Shipped" || !same(buyerAccount ?? account, live.buyer)) throw new Error("A current shipped order and its buyer wallet are required.");
       const typed = deliveryData(live, currentHash, expiry);
       const digest = await client.readContract({ ...ESCROW, functionName: "deliveryDigest", args: [id, live.buyer, live.courier, currentHash, expiry] });
       if (digest !== hashTypedData(typed)) throw new Error("Delivery signature format mismatch.");
       assertWallet(account);
-      const signature = await sign.mutateAsync({ ...typed, account });
+      let signature: Hex;
+      if (buyerAccount) {
+        const wrapped = await client.readContract({
+          address: buyerAccount, abi: COMMERCE_ACCOUNT_ABI, functionName: "deliveryOwnerDigest", args: [digest],
+        }) as Hex;
+        assertWallet(account);
+        signature = await signMessage.mutateAsync({ account, message: { raw: wrapped } });
+      } else {
+        signature = await sign.mutateAsync({ ...typed, account });
+      }
       assertWallet(account);
       setProof(JSON.stringify({ orderId: order.order_id, chainId: 44005, contract: ESCROW.address, evidenceHash: currentHash, expiry: expiry.toString(), signature }));
     });
@@ -158,8 +176,17 @@ function Actions({ order, role, authorized, evidence }: { order: Order; role: st
       const block = await client.getBlock();
       if (live.status !== "Shipped" || !same(account, live.courier)) throw new Error("Only the assigned courier can confirm this shipped order.");
       const parsed = parseProof(proof, live, block.timestamp);
-      const signer = await recoverTypedDataAddress({ ...deliveryData(live, parsed.evidenceHash, parsed.expiry), signature: parsed.signature });
-      if (!same(signer, live.buyer)) throw new Error("The signature does not match this order’s buyer.");
+      const buyerCode = await client.getCode({ address: live.buyer });
+      if (buyerCode && buyerCode !== "0x") {
+        const valid = await client.readContract({
+          address: live.buyer, abi: COMMERCE_ACCOUNT_ABI, functionName: "isValidSignature",
+          args: [hashTypedData(deliveryData(live, parsed.evidenceHash, parsed.expiry)), parsed.signature],
+        });
+        if (valid !== "0x1626ba7e") throw new Error("The account rejected the delivery signature.");
+      } else {
+        const signer = await recoverTypedDataAddress({ ...deliveryData(live, parsed.evidenceHash, parsed.expiry), signature: parsed.signature });
+        if (!same(signer, live.buyer)) throw new Error("The signature does not match this order’s buyer.");
+      }
       await submit(ESCROW, "confirmDelivery", [id, parsed.evidenceHash, parsed.expiry, parsed.signature]);
       await refresh();
     });
