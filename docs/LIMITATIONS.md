@@ -7,7 +7,7 @@
 - The guest route shows public marketplace and protocol activity. Wallet-authorized actions need a real Aevum account.
 - The protected COD contract is locally tested. Its marketplace workflow and deployment remain open, along with merchant webhooks and a standalone agent identity registry.
 - A public HTTPS configuration is supplied. Public hosting remains pending.
-- A repository-wide license awaits contributor-rights and licensing choice confirmation.
+- First-party code is licensed under Apache-2.0, except files carrying explicit SPDX license identifiers.
 
 - The demonstration uses distinct buyer and seller addresses controlled by the same owner. Physical delivery is simulated.
 - Custom session authorization is not native ERC-4337 account abstraction.

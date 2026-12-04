@@ -171,3 +171,7 @@ production deployment.
 
 Built by Yahya Ibrahimi for the
 PQA Labs Aevum Builder Challenge #1.
+
+## License
+
+Apache-2.0, except files carrying explicit SPDX license identifiers. MIT-licensed Solidity files retain their existing license. See [LICENSE](LICENSE) and [NOTICE](NOTICE.md).

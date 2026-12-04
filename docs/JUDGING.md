@@ -10,7 +10,7 @@ The [official challenge page](https://qday.io/builder-challenge) gives the seven
 | Real-world utility | 15 | Partially implemented | V2 catalog, checkout and dispute workflow with existing Aevum receipts. V3 adds delegated purchasing and a tested Protected COD contract. COD UI and webhooks remain pending. |
 | User experience and presentation | 15 | Partially implemented | Agent Control Center and mobile Chromium guest navigation verified. Live wallet-assisted purchase and settlement completed, with courier confirmation through CLI. |
 | Demo clarity and on-chain execution | 10 | Partially implemented | Five successful V3 transaction receipts archived. Full Order #4 lifecycle completed. Demo filming remains pending. |
-| Comprehensive documentation | 10 | Partially implemented | Docs describe architecture, operations and limitations. Live receipts archived and linked in README. License decision remains pending. |
+| Comprehensive documentation | 10 | Partially implemented | Docs describe architecture, operations and limitations. Live receipts archived and linked in README. Apache-2.0 licensing added, with existing SPDX licenses preserved. |
 
 ## Acceptance evidence
 
