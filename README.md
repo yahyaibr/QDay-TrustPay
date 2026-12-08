@@ -2,6 +2,21 @@
 
 ### Secure Agentic Commerce on QDay Aevum
 
+## Live Demo & Submission
+
+- **Live application:** [Open TrustPay V3](https://trustpay-v2.delightfulrock-58b38949.francecentral.azurecontainerapps.io/)
+- **Demo video:** [Watch on YouTube](https://youtu.be/iQYxNPVXrlE)
+- **Hackathon submission:** [DoraHacks](https://dorahacks.io/build/53268/)
+- **On-chain proof:** [Order #4 final settlement](https://explorer-test.qday.info/tx/0x9758b2496fa16e6cd922d0c702f8e7c583c9cb3820674c381ffc8ecd80adc5b9)
+
+TrustPay V3 is hosted on Azure Container Apps with persistent
+PostgreSQL storage provided by Neon.
+
+The `trustpay-v2` hostname is an Azure infrastructure deployment
+identifier, not the application version. The hosted application
+is TrustPay V3.
+
+
 TrustPay is an AI-assisted decentralized commerce platform
 that enables autonomous agents to purchase products using
 tUSD8 under enforceable on-chain spending policies.
@@ -9,6 +24,15 @@ tUSD8 under enforceable on-chain spending policies.
 It combines autonomous payments, dual-sided escrow,
 seller collateral, cryptographic delivery verification
 and human-led dispute resolution.
+
+## On-chain Security Guarantees
+
+CommerceAccount.sol enforces delegated purchase authorization
+on-chain through scoped session keys, expiry, seller and courier
+restrictions, transaction and cumulative spending limits,
+replay protection and exact listing-term commitments.
+
+AI services remain advisory and cannot authorize or release funds.
 
 ## Key Innovations
 
@@ -42,6 +66,7 @@ on QDay Aevum Testnet.
 | Remaining locked funds | 0 tUSD8 |
 | Protocol solvency | True |
 | ERC-1271 verification | Successful |
+| Indexed lifecycle events | 5/5 |
 
 ### On-chain Evidence
 
@@ -124,7 +149,7 @@ They cannot independently authorize or release escrow funds.
 - Frontend: Next.js, TypeScript, Tailwind CSS, Wagmi, Viem.
 - Backend: FastAPI, PostgreSQL, Python.
 - AI: Isolation Forest and Gemini.
-- Infrastructure: Docker Compose.
+- Infrastructure: Docker Compose, Azure Container Apps, Azure Container Registry and Neon PostgreSQL.
 - Cryptography: EIP-712, ERC-1271 and offline ML-DSA-65.
 
 ## Documentation
@@ -163,6 +188,20 @@ verified live deployment.
 
 Multi-role authorization has targeted regression coverage.
 Other role combinations require further validation.
+
+Disputed funds in the deployed escrow can remain locked
+indefinitely if the authorized arbitrator becomes unavailable.
+
+Native ERC-4337, ERC-8004, Checkout and paymaster integrations
+remain unimplemented due to incomplete verified deployment information.
+
+The hosted demonstration has passed frontend, backend and
+authenticated AI health checks. Order #4 and all five indexed
+lifecycle events were retrieved successfully.
+
+Gemini and autonomous transaction submission are intentionally
+disabled in the hosted demonstration. Full cloud wallet workflows
+and AI analysis remain to be validated.
 
 An independent security audit is required before
 production deployment.

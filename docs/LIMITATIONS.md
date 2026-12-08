@@ -6,7 +6,13 @@
 - ML-DSA validates offline merchant evidence. Key onboarding and application integration remain pending.
 - The guest route shows public marketplace and protocol activity. Wallet-authorized actions need a real Aevum account.
 - The protected COD contract is locally tested. Its marketplace workflow and deployment remain open, along with merchant webhooks and a standalone agent identity registry.
-- A public HTTPS configuration is supplied. Public hosting remains pending.
+- TrustPay V3 is publicly hosted on Azure Container Apps with persistent Neon PostgreSQL storage.
+- [Live demonstration](https://trustpay-v2.delightfulrock-58b38949.francecentral.azurecontainerapps.io/) and [recorded demo video](https://youtu.be/iQYxNPVXrlE) are available.
+- The `trustpay-v2` hostname identifies the second infrastructure deployment, not the application version.
+- Cloud validation confirmed frontend, backend and authenticated AI health checks, successful database migrations, and retrieval of completed Order #4 with all five indexed lifecycle events.
+- Gemini and autonomous transaction submission are intentionally disabled in the public deployment. No agent signing private key is stored on Azure.
+- Full cloud wallet workflows and AI analysis have not been exhaustively validated.
+- The hosted database does not contain all original local marketplace metadata.
 - First-party code is licensed under Apache-2.0, except files carrying explicit SPDX license identifiers.
 
 - The demonstration uses distinct buyer and seller addresses controlled by the same owner. Physical delivery is simulated.

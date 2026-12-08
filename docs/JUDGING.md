@@ -1,16 +1,34 @@
 # Judging evidence
 
-The [official challenge page](https://qday.io/builder-challenge) gives the seven weights below. These classifications refer to verified implementation evidence rather than an estimate of judge scores.
+The [official challenge page](https://qday.io/builder-challenge) gives the seven weights below. The table summarizes implementation evidence and remaining open items, rather than predicting judging scores.
 
-| Criterion | Weight | Status | Evidence |
+| Criterion | Weight | Evidence | Open items |
 | --- | ---: | --- | --- |
-| Innovation and originality | 20 | Partially implemented | Custom commerce account and persistent worker validated through a live autonomous tUSD8 purchase on Aevum, Order #4. |
-| Technical quality and platform integration | 15 | Partially implemented | Four deployed contracts have verified source code. A complete live tUSD8 payment lifecycle is confirmed. Native ERC-4337 and Checkout blocked. See [Smart Accounts](SMART-ACCOUNTS.md). |
-| Safety, trust and controls | 15 | Partially implemented | On-chain listing and exact-term enforcement, spending, replay, revocation and settlement tested. Local worker recovery, Slither triage, ERC-1271 delivery verification and targeted multi-role regressions completed. |
-| Real-world utility | 15 | Partially implemented | V2 catalog, checkout and dispute workflow with existing Aevum receipts. V3 adds delegated purchasing and a tested Protected COD contract. COD UI and webhooks remain pending. |
-| User experience and presentation | 15 | Partially implemented | Agent Control Center and mobile Chromium guest navigation verified. Live wallet-assisted purchase and settlement completed, with courier confirmation through CLI. |
-| Demo clarity and on-chain execution | 10 | Partially implemented | Five successful V3 transaction receipts archived. Full Order #4 lifecycle completed. Demo filming remains pending. |
-| Comprehensive documentation | 10 | Partially implemented | Docs describe architecture, operations and limitations. Live receipts archived and linked in README. Apache-2.0 licensing added, with existing SPDX licenses preserved. |
+| Innovation and originality | 20 | Custom smart account with scoped session keys, on-chain spending caps, replay protection and exact listing-term enforcement. Autonomous tUSD8 purchase demonstrated in Order #4. | Advanced reputation scoring and expanded agent policies. |
+| Technical quality and platform integration | 15 | Four source-verified contracts on Aevum, complete tUSD8 payment lifecycle, 180 automated tests across final test runs. | Native ERC-4337, ERC-8004, Checkout and paymaster integrations remain unavailable due to incomplete verified deployment information. |
+| Safety, trust and controls | 15 | On-chain spending limits, expiry, revocation, seller and courier restrictions, ERC-1271 delivery signatures, replay protection and worker recovery tests. | Independent audit and broader multi-role testing. Disputed funds can remain locked if arbitration is unavailable. |
+| Real-world utility | 15 | Dual-sided escrow, merchant collateral, delegated purchasing, signed delivery and human arbitration. Protected COD locally tested. | COD deployment, marketplace integration and merchant webhooks. |
+| User experience and presentation | 15 | Agent Control Center, mobile Chromium guest navigation test, public HTTPS application and completed demo video. | Exhaustive cloud wallet workflows and independent mobile validation. |
+| Demo clarity and on-chain execution | 10 | Order #4 completed on Aevum: 0.2 tUSD8 purchase, 0.1 tUSD8 collateral, zero remaining locked funds and five successful lifecycle receipts. All five events retrieved through the hosted API. | Hosted autonomous transaction submission remains disabled for safety. |
+| Comprehensive documentation | 10 | Architecture, installation, deployment, security review, archived transaction receipts, limitations and Apache-2.0 licensing with existing SPDX identifiers preserved. | Production readiness documentation and independent audit. |
+
+## Public demonstration
+
+- [Live TrustPay V3 application](https://trustpay-v2.delightfulrock-58b38949.francecentral.azurecontainerapps.io/)
+- [Recorded demo video](https://youtu.be/iQYxNPVXrlE)
+- [DoraHacks submission](https://dorahacks.io/build/53268/)
+- [Order #4 settlement transaction](https://explorer-test.qday.info/tx/0x9758b2496fa16e6cd922d0c702f8e7c583c9cb3820674c381ffc8ecd80adc5b9)
+
+The Azure hostname contains v2 because it identifies the second
+infrastructure deployment. The hosted application is TrustPay V3.
+
+Frontend, backend and authenticated AI health checks returned HTTP 200.
+Neon PostgreSQL migrations succeeded, and the hosted API returned
+Order #4 with Completed status and all five indexed lifecycle events.
+
+Gemini and autonomous transaction submission are intentionally disabled
+in the hosted demonstration. Full cloud wallet workflows and AI
+analysis have not been exhaustively validated.
 
 ## Acceptance evidence
 

@@ -1,31 +1,90 @@
-# TrustPay V2 demo
+# TrustPay V3 — Hackathon demonstration
 
-## Preparation
+## Demo links
 
-1. Start PostgreSQL, FastAPI, its separate event indexer, and Next.js using the [installation guide](INSTALLATION.md). Start the private AI engine if presenting advisory features.
-2. Prepare distinct buyer, seller, courier and arbitrator wallets on QDay Aevum. Provision testnet gas, tUSD8 for the buyer and seller, and registry permissions. Courier and arbitrator authorization require a registry administrator.
-3. Verify the overview loads protocol stats and displays recent indexed events. Have the seller sign in, open Seller center, and create an active product with a public HTTPS image and a collateral amount no greater than the price.
+- [Public HTTPS application](https://trustpay-v2.delightfulrock-58b38949.francecentral.azurecontainerapps.io/)
+- [Recorded demonstration](https://youtu.be/iQYxNPVXrlE)
+- [DoraHacks submission](https://dorahacks.io/build/53268/)
 
-## Happy path
+## Version clarification
 
-1. The buyer signs in, browses the product and enters the courier wallet at checkout. Review the token approval and escrow request in MetaMask. After confirmation the app opens the actual order.
-2. The seller opens the same order from Seller center, posts collateral, accepts, submits a shipping note and marks the order shipped.
-3. The buyer saves a delivery note and signs a delivery proof on the order page. Share the proof directly with the assigned courier.
-4. The courier pastes the proof into the same order and confirms delivery. The buyer inspects the package and accepts delivery to release payment. The timeline links to the indexed settlement transaction.
+V2 introduced the decentralized commerce and dual-sided escrow
+workflow. V3 extends this foundation with scoped smart accounts,
+delegated purchasing, spending policies and transaction reconciliation.
 
-## Dispute path
+The Azure hostname `trustpay-v2` identifies the second infrastructure
+deployment. The hosted application is TrustPay V3.
 
-1. For a separate shipped or eligible delivered order, the buyer or seller saves a claim and opens a dispute on chain. The other participant can submit their own claim.
-2. From the dispute detail, explain the model's synthetic training data and the unverified claim inputs. Ask for explicit consent before running Gemini reasoning or comparing photographs.
-3. The arbitrator opens the order from the arbitration queue, reviews the evidence, enters the buyer allocation, checks the displayed seller allocation, explicitly confirms the split and reviews the transaction in the wallet.
-4. After indexing catches up, open the resolution event and show the settled allocations. Use testnet funds and approve each demonstration transaction manually.
+## Verified Aevum demonstration — Order #4
 
-## V3 storyboard, approximately four minutes
-
-| Time | Show |
+| Metric | Result |
 | --- | --- |
-| 0:00–0:40 | A buyer and a merchant need delivery assurances. Open the guest catalog and explain the two escrow deposits. |
-| 0:40–1:30 | On a configured testnet deployment, connect as owner, open Agent Control, inspect account and balance, and authorize one listing with an expiry and spending caps. |
-| 1:30–2:25 | Start the worker. Show its history and the purchase receipt when confirmed. Run the local over-cap and wrong-seller tests to demonstrate rejection. |
-| 2:25–3:25 | Show seller collateral, delivery proof, and human acceptance. Use the existing V2 settlement receipt if the V3 live transaction is pending. |
-| 3:25–4:00 | Open the dispute evidence flow and explain advisory AI and human resolution. Show the existing V2 resolution receipt and the difference between worker-paid gas and native sponsorship. |
+| Network | QDay Aevum Testnet |
+| Chain ID | 44005 |
+| Autonomous purchase | 0.2 tUSD8 |
+| Seller collateral | 0.1 tUSD8 |
+| Total escrow | 0.3 tUSD8 |
+| Final status | Completed |
+| Remaining locked funds | 0 tUSD8 |
+| Indexed lifecycle events | 5/5 |
+
+### Transaction evidence
+
+1. [Autonomous purchase](https://explorer-test.qday.info/tx/0xceb46dee2f70bea6b901b1a086a46dd2531184e4bfd1c2da8728abf6e22343fd)
+2. [Seller acceptance](https://explorer-test.qday.info/tx/0x8d586b652f8d10859474a02556480d77c3584d3efae14e6bf1d8b82b1de9f0cf)
+3. [Shipping confirmation](https://explorer-test.qday.info/tx/0x31023921519cbd97e072dca8199a37a13b0f6184d6247e1800734f26d0a60b15)
+4. [ERC-1271 delivery confirmation](https://explorer-test.qday.info/tx/0xf9c4452683c3b5d2bb3aca83c5ffa693bcc59b29508bf244a46e24919ee60957)
+5. [Final settlement](https://explorer-test.qday.info/tx/0x9758b2496fa16e6cd922d0c702f8e7c583c9cb3820674c381ffc8ecd80adc5b9)
+
+Full transaction receipts are archived in [evidence](evidence/).
+
+## Judge walkthrough
+
+1. Open the public application and inspect protocol activity.
+2. Review the custom commerce account and scoped authorization.
+3. Explain the enforced seller, courier, expiry, spending limits,
+   replay protection and exact checkout commitments.
+4. Inspect the five transaction receipts for Order #4.
+5. Confirm that the order is Completed with zero locked funds.
+6. Explain advisory AI, human arbitration and the remaining limitations.
+
+## Suggested four-minute presentation
+
+| Time | Demonstration |
+| --- | --- |
+| 0:00-0:40 | Commerce problem and dual-sided escrow architecture. |
+| 0:40-1:30 | Scoped smart accounts and enforceable spending policies. |
+| 1:30-2:25 | Autonomous purchase and Order #4 transaction evidence. |
+| 2:25-3:25 | Seller collateral, shipping, ERC-1271 delivery and settlement. |
+| 3:25-4:00 | Public deployment, advisory AI and honest limitations. |
+
+## Public deployment verification
+
+The following were confirmed on the hosted deployment:
+
+- Frontend HTTPS returned HTTP 200.
+- Backend API returned HTTP 200.
+- Authenticated internal AI health check returned HTTP 200.
+- Neon PostgreSQL migrations succeeded.
+- Order #4 returned Completed with five indexed lifecycle events.
+
+The public order evidence can also be inspected directly:
+
+    curl -fsS https://trustpay-v2.delightfulrock-58b38949.francecentral.azurecontainerapps.io/api/backend/commerce/orders/4
+
+## Demonstration boundaries
+
+- Gemini and autonomous transaction submission are disabled in
+  the hosted deployment.
+- The original autonomous purchase was executed on QDay testnet.
+- Buyer and seller addresses were controlled by the same owner.
+- Physical delivery was simulated.
+- Protected COD is locally tested but not deployed.
+- Native ERC-4337 and ERC-8004 integrations are not implemented.
+- Disputed funds may remain locked indefinitely if arbitration
+  is unavailable.
+- Full cloud wallet workflows and AI analysis require further testing.
+
+For local reproduction, see [Installation](INSTALLATION.md),
+[Deployment](DEPLOYMENT.md), [Judging evidence](JUDGING.md)
+and [Known limitations](LIMITATIONS.md).
