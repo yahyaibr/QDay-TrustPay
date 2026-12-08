@@ -6,7 +6,8 @@ COPY frontend/next.config.ts frontend/tsconfig.json frontend/postcss.config.mjs 
 COPY frontend/src ./src
 COPY frontend/public ./public
 ARG NEXT_PUBLIC_COMMERCE_ACCOUNT_FACTORY
-ENV BACKEND_URL=http://backend:8000 NEXT_TELEMETRY_DISABLED=1
+ARG BACKEND_URL=http://backend:8000
+ENV BACKEND_URL=${BACKEND_URL} NEXT_TELEMETRY_DISABLED=1
 RUN npm run build && npm prune --omit=dev
 
 FROM node:24-bookworm-slim
